@@ -1,6 +1,9 @@
 # 🐾 Scrollpet Verification Agent
 **Built for The Synthesis Hackathon (March 2026)**
 
+⚠️ HACKATHON DISCLOSURE
+The Scrollpet Web2 application was conceptualized and started prior to this event. However, the code in this specific repository—the Scrollpet Verification Agent Smart Contract—is a 100% fresh build created from scratch entirely during the Synthesis Hackathon hacking window. It acts as a standalone, autonomous module designed to integrate with the broader platform. No pre-existing codebase was used for this on-chain architecture.
+
 ### The Problem
 The pet industry has a massive trust issue: fake breeding lineages. Anyone can claim their puppy comes from a champion bloodline. However, legitimate breeders refuse to put their private databases on a public blockchain to prove it, as it exposes their customers to competitors.
 
