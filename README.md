@@ -23,4 +23,11 @@ Instead of uploading names, photos, or owner details to the blockchain, our Agen
 * **Architecture:** Self-contained, gas-optimized state machine.
 * **Security:** Append-only ownership histories, strict `onlyPetOwner` modifiers, and protection against unauthorized lineage claims.
 
+### The Business Model: Data-Driven Commerce
+While the Verification Agent is 100% free for users, it serves as the foundational data acquisition layer for the broader Scrollpet platform. 
+
+By solving the lineage problem for free, we incentivize mass registration of highly accurate, verified pet demographics (breed, age, parentage, location). This trustless database powers our ultimate vision: a highly targeted social commerce network—essentially the "Amazon and Instagram for pets." 
+
+Instead of charging users for basic verification, Scrollpet monetizes by allowing pet brands to offer hyper-personalized products (e.g., premium joint supplements specifically targeted to owners of 5-year-old German Shepherds) based on verified data, creating a massive, highly-converting monetization engine.
+
 *Built by Gurvinder Singh for the Base Batches / Synthesis Hackathon.*
