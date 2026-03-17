@@ -1,1 +1,23 @@
-# scrollpet-agent
+# 🐾 Scrollpet Verification Agent
+**Built for The Synthesis Hackathon (March 2026)**
+
+### The Problem
+The pet industry has a massive trust issue: fake breeding lineages. Anyone can claim their puppy comes from a champion bloodline. However, legitimate breeders refuse to put their private databases on a public blockchain to prove it, as it exposes their customers to competitors.
+
+### The Solution: The Lineage Handshake
+Scrollpet solves this by separating Web2 privacy from Web3 trust. We built a smart contract that acts as an anonymous **Verification Agent**. 
+
+Instead of uploading names, photos, or owner details to the blockchain, our Agent uses a trustless "Lineage Handshake" with anonymous IDs. 
+
+### How It Works
+1. **Anonymous Minting:** When a pet is registered in our Web2 app, the Agent mints a permanent, anonymous `uint256` ID on-chain.
+2. **The Request:** A puppy's owner submits a request to link their pet's ID to a parent's ID (`requestLineage`).
+3. **The Handshake:** The owner of the parent pet reviews the request. If legitimate, they approve it (`approveLineage`).
+4. **Permanent Proof:** The blockchain securely and permanently logs the parent-child relationship without exposing any real-world private data.
+
+### Technical Implementation
+* **Language:** Solidity ^0.8.20
+* **Architecture:** Self-contained, gas-optimized state machine.
+* **Security:** Append-only ownership histories, strict `onlyPetOwner` modifiers, and protection against unauthorized lineage claims.
+
+*Built by Gurvinder Singh for the Base Batches / Synthesis Hackathon.*
