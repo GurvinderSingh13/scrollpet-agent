@@ -31,3 +31,19 @@ By solving the lineage problem for free, we incentivize mass registration of hig
 Instead of charging users for basic verification, Scrollpet monetizes by allowing pet brands to offer hyper-personalized products (e.g., premium joint supplements specifically targeted to owners of 5-year-old German Shepherds) based on verified data, creating a massive, highly-converting monetization engine.
 
 *Built by Gurvinder Singh for the Base Batches / Synthesis Hackathon.*
+
+## Synthesis Submission Helper
+A helper script is included to automate hackathon draft submission (using `https://synthesis.devfolio.co`):
+
+```bash
+python submit_synthesis.py \
+  --api-key "$SYNTHESIS_API_KEY" \
+  --team-uuid "$SYNTHESIS_TEAM_UUID"
+```
+
+It will:
+1. Fetch tracks from `GET /catalog`
+2. Auto-select `Synthesis Open Track` + any Base-related tracks
+3. Create a draft with `POST /projects`
+
+The full API responses are written to `submission_result.json`.
