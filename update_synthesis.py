@@ -92,12 +92,15 @@ def required_track_uuids(catalog_tracks: list[dict[str, Any]]) -> list[str]:
 
 
 def fetch_existing_project() -> dict[str, Any]:
-    status, obj = api_request("GET", f"/projects/{PROJECT_UUID}")
-    if status != 200:
-        raise RuntimeError(f"GET /projects/{{uuid}} failed with status {status}: {obj}")
-    if not isinstance(obj, dict):
-        raise RuntimeError(f"Unexpected project payload: {obj}")
-    return obj
+    candidates = [
+        f"/projects/{PROJECT_UUID}",
+        f"/teams/{TEAM_UUID}/projects/{PROJECT_UUID}",
+    ]
+    for path in candidates:
+        status, obj = api_request("GET", path)
+        if status == 200 and isinstance(obj, dict):
+            return obj
+    raise RuntimeError("Failed to fetch existing project by known read endpoints")
 
 
 def build_put_payload(existing: dict[str, Any], track_uuids: list[str]) -> dict[str, Any]:
@@ -131,14 +134,39 @@ def main() -> int:
     existing = fetch_existing_project()
     payload = build_put_payload(existing, track_uuids)
 
-    status, response = api_request("PUT", f"/projects/{PROJECT_UUID}", payload)
+    # Try likely update endpoints/methods in priority order.
+    project_refs = [PROJECT_UUID]
+    maybe_id = existing.get("id")
+    if isinstance(maybe_id, int) or (isinstance(maybe_id, str) and maybe_id.isdigit()):
+        project_refs.append(str(maybe_id))
+
+    update_candidates: list[tuple[str, str]] = []
+    for project_ref in project_refs:
+        update_candidates.extend(
+            [
+                ("PATCH", f"/teams/{TEAM_UUID}/projects/{project_ref}"),
+                ("PATCH", f"/projects/{project_ref}"),
+                ("PUT", f"/teams/{TEAM_UUID}/projects/{project_ref}"),
+                ("PUT", f"/projects/{project_ref}"),
+            ]
+        )
+
+    status = 0
+    response: dict[str, Any] = {"error": "No update endpoint succeeded"}
+    endpoint_used = None
+    for method, path in update_candidates:
+        status, response = api_request(method, path, payload)
+        if status in (200, 201):
+            endpoint_used = f"{method} {path}"
+            break
 
     output = {
         "projectUUID": PROJECT_UUID,
         "updatedTrackNames": [name for name, _ in REQUIRED_TRACK_MATCH_RULES],
         "updatedTrackUUIDs": track_uuids,
-        "putStatus": status,
-        "putResponse": response,
+        "endpointUsed": endpoint_used,
+        "updateStatus": status,
+        "updateResponse": response,
     }
 
     with open("update_result.json", "w", encoding="utf-8") as f:
