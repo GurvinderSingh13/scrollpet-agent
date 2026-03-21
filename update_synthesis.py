@@ -16,10 +16,10 @@ TEAM_UUID = "5628210072064d3186a1539c958be3ab"
 REPO_URL = "https://github.com/GurvinderSingh13/scrollpet-agent.git"
 VIDEO_URL = "https://www.loom.com/share/05c3926a1f2f4bfd977ff8c7518b9ef1"
 
-REQUIRED_TRACK_NAMES = [
-    "Synthesis Open Track",
-    "Agent Services on Base",
-    "Agents with Receipts (ERC-8004)",
+REQUIRED_TRACK_MATCH_RULES = [
+    ("Synthesis Open Track", ("synthesis open track",)),
+    ("Agent Services on Base", ("agent services", "base")),
+    ("Agents with Receipts (ERC-8004)", ("erc-8004",)),
 ]
 
 
@@ -62,18 +62,33 @@ def fetch_all_catalog_tracks() -> list[dict[str, Any]]:
 
 
 def required_track_uuids(catalog_tracks: list[dict[str, Any]]) -> list[str]:
-    by_name = {}
+    resolved: list[str] = []
+    missing: list[str] = []
+
+    normalized_tracks: list[tuple[str, str]] = []
     for track in catalog_tracks:
         name = track.get("name")
         uuid = track.get("uuid")
         if isinstance(name, str) and isinstance(uuid, str):
-            by_name[name.strip()] = uuid
+            normalized_tracks.append((name, uuid))
 
-    missing = [name for name in REQUIRED_TRACK_NAMES if name not in by_name]
+    for display_name, keywords in REQUIRED_TRACK_MATCH_RULES:
+        matched_uuid = None
+        for track_name, track_uuid in normalized_tracks:
+            lower_name = track_name.lower()
+            if all(keyword in lower_name for keyword in keywords):
+                matched_uuid = track_uuid
+                break
+
+        if matched_uuid is None:
+            missing.append(display_name)
+        else:
+            resolved.append(matched_uuid)
+
     if missing:
-        raise RuntimeError(f"Required track names missing in catalog: {missing}")
+        raise RuntimeError(f"Required track names missing in catalog (partial match): {missing}")
 
-    return [by_name[name] for name in REQUIRED_TRACK_NAMES]
+    return resolved
 
 
 def fetch_existing_project() -> dict[str, Any]:
@@ -120,7 +135,7 @@ def main() -> int:
 
     output = {
         "projectUUID": PROJECT_UUID,
-        "updatedTrackNames": REQUIRED_TRACK_NAMES,
+        "updatedTrackNames": [name for name, _ in REQUIRED_TRACK_MATCH_RULES],
         "updatedTrackUUIDs": track_uuids,
         "putStatus": status,
         "putResponse": response,
