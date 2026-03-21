@@ -61,3 +61,16 @@ The script uses the Synthesis API (`https://synthesis.devfolio.co`), resolves UU
 - `Agents with Receipts (ERC-8004)`
 
 It then updates the project and publishes it, writing output to `publish_result.json`.
+
+## Synthesis Update Helper
+To update an existing already-published project in place (via `PUT /projects/{uuid}`), run:
+
+```bash
+python update_synthesis.py
+```
+
+This script:
+- fetches track UUIDs for `Synthesis Open Track`, `Agent Services on Base`, and `Agents with Receipts (ERC-8004)`
+- updates the existing project's `repoURL` and `videoURL`
+- forces submission metadata to reflect Codex usage
+- writes API output to `update_result.json`
