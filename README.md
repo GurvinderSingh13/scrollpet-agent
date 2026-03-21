@@ -47,3 +47,17 @@ It will:
 3. Create a draft with `POST /projects`
 
 The full API responses are written to `submission_result.json`.
+
+## Synthesis Publish Helper
+To update an existing draft with required tracks and publish it, run:
+
+```bash
+python publish_synthesis.py
+```
+
+The script uses the Synthesis API (`https://synthesis.devfolio.co`), resolves UUIDs for:
+- `Synthesis Open Track`
+- `Agent Services on Base`
+- `Agents with Receipts (ERC-8004)`
+
+It then updates the project and publishes it, writing output to `publish_result.json`.
